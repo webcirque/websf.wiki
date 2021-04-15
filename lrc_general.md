@@ -15,27 +15,50 @@ The parser uses `\` character as the hint of escaping. Unlike normal parsers, th
 A line starts with `[` is treated as an event announcement. It could indicate the declaration of metadata, or a line of lyrics.
 
 If a number is behind `[`, the line is treated as lyrics. If a letter is behind `[`, the line is treated as metadata. Otherwise, it should silently throw an error, and ignore the line.
-#### Metadata
-#### Lyrics
-##### Plain text
-##### Timed text
-### Comment
+### Comments
 This behaviour does not exist in the original LRC specification.
 
 The parser should treat `#` and `//` as the symbols for commenting. A line is treated as a comment if it begins with `#`. All of the characters after the `//` symbols in the same line is treated as a comment.
+## Events
+### Metadata
+#### Stackable
+Metadata tags in this category will co-exist and stack upon each other.
+
+If you want to declare multiple tags and still make them be indexed correctly in the media player, this is a way to do it.
+
+* `ar` or `artist`: Artist of the music. Arbitrary text.
+* `au` or `author`: Author of the lyrics. Arbitrary text.
+* `by`: Creator of the lyrics file. Arbitrary text.
+* `gr` or `genre`: Genre of the music. Arbitrary text, or an ID3 genre ID (`#0` for `Blues`). Case insensitive. [Read more...](genre_general)
+#### Overwritable
+Metadata tags in this category will overwrite each other. The latter should always overwrite the last.
+
+* `al` or `album`: Arbitrary text.
+* `img`: Album cover image. Use data URIs or IPFS URIs. Accepts `BMP`, `JPEG`, `GIF`, `PNG` and `WEBP`.
+* `length`: Length declared in `((hh:)mm:)ss.xx` format. Will also be overwritten by `total`.
+* `offset`: 32-bit signed integer (`long`). Offset declared in milliseconds.
+* `re`: Arbitrary text.
+* `ti` or `title`: Arbitrary text.
+* `total`: 32-bit unsigned integer (`long`). Length declared in milliseconds. Will also be overwritten by `length`.
+* `tr` or `track`: 8-bit unsigned integer (`short`).
+* `ve`: Arbitrary text.
+* `yr` or `year`: 16-bit unsigned integer.
+### Lyrics
+#### Plain text
+#### Timed text
 ## Example
 ### `metadata`
 ```
 [ar:Pinkie Pie] // [artist:Pinkie Pie]
-[au:Daniel Ingram] // [author: Lorem Ipsum Dolor]
-[al:It's a Pony Kind of Chrismas] // [album: Dolor sit amet]
-[ti:Pinkie's Present] // [title: Pinkie's Present]
-[gr:ragtime] // []
+[au:Daniel Ingram] // [author:Lorem Ipsum Dolor]
+[al:It's a Pony Kind of Chrismas] // [album:Dolor sit amet]
+[ti:Pinkie's Present] // [title:Pinkie's Present]
+[gr:ragtime] // [genre:#0]
 [yr:2016] // [year:2016]
 [length:((00:)01:)46.604]
 [total:106604]
 [by:Ediel Chedlyramber]
-[tr:1] // [track:1]
+[tr:1] // [track:14]
 [offset:+1000]
 [re:WEBSF.Spec/dev WebMP/0.30]
 [ve:0.30]
